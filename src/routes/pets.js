@@ -18,5 +18,21 @@ router.get("/:id", (req, res) => {
   res.json(pet);
 });
 
-// NOTE: POST volontairement absent pour test rouge
+// POST /pets
+router.post("/", (req, res) => {
+  try {
+    const payload = req.body ?? {};
+    const created = pets.add(payload);
+    return res.status(201).json(created);
+  } catch (err) {
+    // validation error from service -> 400, otherwise 500
+    if (err && err.message && err.message.toLowerCase().includes('invalid')) {
+      return res.status(400).json({ message: err.message });
+    }
+    console.error(err);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// NOTE: POST was previously absent for the failing test
 export default router;
